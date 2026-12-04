@@ -1,0 +1,36 @@
+name: build-image
+
+# 実行環境イメージをビルドして GHCR(公開)へ置く。
+#   - Dockerfile を変えた時
+#   - 毎月1日(OS・TeX の更新を取り込む)
+#   - 手動(node_version を変えて再ビルドもできる)
+on:
+  push:
+    branches: [main]
+    paths: [Dockerfile]
+  schedule:
+    - cron: "0 18 1 * *"
+  workflow_dispatch:
+    inputs:
+      node_version:
+        description: "Node のバージョン(空なら Dockerfile の既定)"
+        default: ""
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Build and push
+        env:
+          NODE_VERSION: ${{ inputs.node_version }}
+        run: |
+          image=ghcr.io/${GITHUB_REPOSITORY_OWNER}/toeic-runner
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          docker build ${NODE_VERSION:+--build-arg NODE_VERSION="$NODE_VERSION"} -t "$image:latest" -t "$image:$(date -u +%Y%m%d)" .
+          docker push --all-tags "$image"
