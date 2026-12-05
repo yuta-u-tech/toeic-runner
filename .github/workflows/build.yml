@@ -7,7 +7,7 @@ name: build-image
 on:
   push:
     branches: [main]
-    paths: [Dockerfile]
+    paths: [Dockerfile, requirements/**]
   schedule:
     - cron: "0 18 1 * *"
   workflow_dispatch:
