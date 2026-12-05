@@ -10,7 +10,7 @@ RUN apt-get update \
  && apt-get install -y --no-install-recommends \
       ca-certificates curl git openssh-client openssl xz-utils \
       python3 python3-venv python3-pip \
-      texlive-luatex texlive-latex-extra texlive-lang-japanese latexmk fonts-noto-cjk ffmpeg \
+      texlive-luatex texlive-latex-extra texlive-lang-japanese latexmk fonts-noto-cjk fonts-dejavu-core ffmpeg \
  && rm -rf /var/lib/apt/lists/*
 
 # Node(codex を npm で入れるために使う。codex 本体はここに入れない)
